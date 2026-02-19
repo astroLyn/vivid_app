@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vivid App - Prototipo</title>
+    <style>
+        :root {
+            --primary: #6C63FF; /* Color Vivid */
+            --secondary: #00C9A7; /* Color Éxito/Progreso */
+            --bg: #F4F7FE;
+            --card-bg: #FFFFFF;
+            --text-main: #2D3436;
+            --text-light: #A0A0A0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Simulación de Pantalla Móvil */
+        .mobile-container {
+            width: 100%;
+            max-width: 375px; /* Ancho estándar de iPhone */
+            background-color: var(--card-bg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -1px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #eee;
+            border-radius: 50%;
+            background-image: url('https://ui-avatars.com/api/?name=User&background=random');
+            background-size: cover;
+        }
+
+        /* Tarjeta de Meta Principal (El Insight Visual) */
+        .goal-section {
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .goal-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(108, 99, 255, 0.15);
+            position: relative;
+        }
+
+        .goal-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            /* Empieza en escala de grises para gamificación (Insight) */
+            filter: grayscale(80%); 
+            transition: filter 0.5s ease;
+        }
+
+        .goal-overlay {
+            padding: 20px;
+            text-align: left;
+        }
+
+        .goal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        .goal-amount {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        /* Barra de Progreso */
+        .progress-container {
+            height: 12px;
+            background-color: #E0E7FF;
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 15%; /* Inicio simulado */
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Sección de Acción Rápida (Insight: Evitar manualidad) */
+        .actions-section {
+            padding: 25px 20px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-main);
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .action-btn {
+            background: #F8F9FE;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary);
+            background: #EEEDFF;
+            transform: translateY(-2px);
+        }
+
+        .btn-icon { font-size: 24px; margin-bottom: 5px; }
+        .btn-label { font-size: 14px; font-weight: 600; color: var(--text-main); }
+        .btn-value { font-size: 12px; color: var(--text-light); }
+
+        /* Notificación Flotante (Gamificación) */
+        .toast {
+            position: absolute;
+            bottom: -60px;
+            left: 20px;
+            right: 20px;
+            background: var(--text-main);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .toast.show { bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-container">
+        <header>
+            <div class="logo">Vivid.</div>
+            <div class="user-avatar"></div>
+        </header>
+
+        <div class="goal-section">
+            <div class="goal-card">
+                <img src="https://images.unsplash.com/photo-1499856871940-a09627c6dcf6?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Viaje a París" class="goal-image" id="goalImg">
+                
+                <div class="goal-overlay">
+                    <div class="goal-title">Viaje a Europa 2024 ✈️</div>
+                    <div class="goal-amount">Meta: $25,000 MXN</div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar" style="width: 15%"></div>
+                    </div>
+                    
+                    <div class="stats-row">
+                        <span id="currentAmount">$3,750</span>
+                        <span id="percentage">15%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions-section">
+            <div class="section-title">Evitar gasto hormiga</div>
+            <p style="font-size: 12px; color: #888; margin-bottom: 15px;">¿Qué ibas a comprar y decidiste ahorrar?</p>
+            
+            <div class="quick-grid">
+                <button class="action-btn" onclick="addSavings(45, 'Café')">
+                    <span class="btn-icon">☕</span>
+                    <span class="btn-label">Café</span>
+                    <span class="btn-value">+$45</span>
+                </button>
+                
+                <button class="action-btn" onclick="addSavings(25, 'Snack')">
+                    <span class="btn-icon">🍫</span>
+                    <span class="btn-label">Snack</span>
+                    <span class="btn-value">+$25</span>
+                </button>
+                
+                <button class="action-btn" onclick="addSavings(80, 'Taxi')">
+                    <span class="btn-icon">🚕</span>
+                    <span class="btn-label">Taxi</span>
+                    <span class="btn-value">+$80</span>
+                </button>
+
+                 <button class="action-btn" onclick="addSavings(150, 'Comida')">
+                    <span class="btn-icon">🍔</span>
+                    <span class="btn-label">Fast Food</span>
+                    <span class="btn-value">+$150</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="toast" id="toast">
+            <span id="toastMsg">¡Ahorrado!</span>
+            <span>🔥</span>
+        </div>
+    </div>
+
+    <script>
+        // Estado inicial de la app
+        let currentSavings = 3750;
+        const goalAmount = 25000;
+
+        // Referencias al DOM
+        const progressBar = document.getElementById('progressBar');
+        const currentAmountText = document.getElementById('currentAmount');
+        const percentageText = document.getElementById('percentage');
+        const goalImg = document.getElementById('goalImg');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+
+        // Función principal de ahorro
+        function addSavings(amount, type) {
+            // 1. Actualizar datos lógicos
+            currentSavings += amount;
+            
+            // 2. Calcular nuevo porcentaje
+            let percentage = (currentSavings / goalAmount) * 100;
+            if (percentage > 100) percentage = 100; // Tope en 100%
+
+            // 3. Actualizar Interfaz (UI)
+            progressBar.style.width = percentage + '%';
+            currentAmountText.innerText = '$' + currentSavings.toLocaleString();
+            percentageText.innerText = Math.round(percentage) + '%';
+
+            // 4. Insight de Gamificación: La imagen recobra color al avanzar
+            // Mapeamos: 0% ahorro = 100% gris, 100% ahorro = 0% gris
+            let grayscaleValue = 100 - percentage; 
+            if(grayscaleValue < 0) grayscaleValue = 0;
+            goalImg.style.filter = `grayscale(${grayscaleValue}%)`;
+
+            // 5. Mostrar Feedback Motivacional
+            showToast(`¡Genial! Evitaste el ${type} y sumaste $${amount}`);
+        }
+
+        function showToast(message) {
+            toastMsg.innerText = message;
+            toast.classList.add('show');
+            
+            // Ocultar después de 3 segundos
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
